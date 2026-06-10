@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AgroVision AI | Diagnóstico Inteligente para o Campo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #eef5e9;
+      color: #1a2e1f;
+      line-height: 1.5;
+      padding-bottom: 2rem;
+    }
+
+    /* Modern header */
+    .header {
+      background: linear-gradient(135deg, #0f5c2f 0%, #1e7b3e 100%);
+      color: white;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      border-bottom-left-radius: 1.5rem;
+      border-bottom-right-radius: 1.5rem;
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header p {
+      opacity: 0.9;
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* main container */
+    .container {
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    /* cards */
+    .card {
+      background: white;
+      border-radius: 1.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s;
+      backdrop-filter: blur(0px);
+      border: 1px solid rgba(70, 130, 60, 0.15);
+    }
+
+    .card:hover {
+      box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+      background: #f9fff7;
+      padding: 1.2rem 1.5rem;
+      border-bottom: 2px solid #cfe3cb;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: #1b4d1f;
+    }
+
+    .card-header span {
+      font-size: 1.8rem;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* chat area */
+    .chat-messages {
+      background: #fefdf8;
+      border-radius: 1.25rem;
+      height: 320px;
+      overflow-y: auto;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #e2ecde;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 0.7rem 1rem;
+      border-radius: 1.2rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      animation: fadeInUp 0.2s ease;
+    }
+
+    .user-msg {
+      background: #d9f0d1;
+      color: #0a3213;
+      align-self: flex-end;
+      border-bottom-right-radius: 0.25rem;
+    }
+
+    .bot-msg {
+      background: #f0f2ed;
+      color: #1f2e1a;
+      align-self: flex-start;
+      border-bottom-left-radius: 0.25rem;
+      border-left: 3px solid #2e7d32;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 0.5rem;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid #cde2c7;
+      border-radius: 32px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      background: white;
+      transition: 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #2e7d32;
+      box-shadow: 0 0 0 3px rgba(46,125,50,0.2);
+    }
+
+    button {
+      background: #1f6e3c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    button:hover {
+      background: #0f552c;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    /* imagem */
+    .image-preview-area {
+      background: #fafaf5;
+      border-radius: 1.25rem;
+      padding: 1rem;
+      text-align: center;
+      border: 1px dashed #bdd8b2;
+      margin-bottom: 1rem;
+    }
+
+    #preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 1rem;
+      object-fit: contain;
+      background: #eef1e9;
+      margin-top: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .file-label {
+      display: inline-block;
+      background: #eef3ea;
+      color: #1e5e2d;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid #c2dcb7;
+    }
+
+    .file-label:hover {
+      background: #e2f0db;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .result-box {
+      background: #f2f8ef;
+      border-radius: 1.2rem;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-left: 5px solid #2e7d32;
+    }
+
+    .result-box h4 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .loader {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-radius: 50%;
+      border-top-color: #2e7d32;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    .badge {
+      background: #e8f0e5;
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      margin-top: 2rem;
+      color: #3b5a32;
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .chat-messages {
+        height: 280px;
+      }
+    }
+
+    .quick-questions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .quick-btn {
+      background: #eef3ea;
+      font-size: 0.75rem;
+      padding: 5px 12px;
+      border-radius: 50px;
+      color: #235b2a;
+      cursor: pointer;
+      transition: 0.1s;
+      border: none;
+    }
+    .quick-btn:hover {
+      background: #cde3c4;
+      transform: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>
+      <span>🌾</span> AgroVision AI
+      <span>🔍</span>
+    </h1>
+    <p>Inteligência artificial para o agro — Diagnóstico por imagem + Assistente técnico especializado</p>
+  </div>
+
+  <div class="container">
+    <!-- SEÇÃO ASSISTENTE IA -->
+    <div class="card">
+      <div class="card-header">
+        <span>🤖</span> Assistente Agro IA
+      </div>
+      <div class="card-body">
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot-msg">
+            🌱 Olá! Sou o AgroVision AI. Pergunte sobre pragas, adubação, irrigação, doenças ou manejo sustentável. Como posso ajudar sua lavoura hoje?
+          </div>
+        </div>
+        <div class="input-group">
+          <textarea id="pergunta" rows="1" placeholder="Ex: Como combater ferrugem no café? ou Qual adubo para milho?"></textarea>
+          <button id="btnPerguntar">📤 Enviar</button>
+        </div>
+        <div class="quick-questions">
+          <button class="quick-btn" data-question="Quais os sintomas de défice de nitrogênio?">🔬 Deficiência de nitrogênio</button>
+          <button class="quick-btn" data-question="Como controlar lagarta-do-cartucho no milho?">🐛 Lagarta no milho</button>
+          <button class="quick-btn" data-question="Melhor época para irrigar tomate?">💧 Irrigação tomate</button>
+          <button class="quick-btn" data-question="O que causa manchas amarelas nas folhas da soja?">🟡 Manchas na soja</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO DIAGNÓSTICO POR IMAGEM -->
+    <div class="card">
+      <div class="card-header">
+        <span>📸</span> Diagnóstico Inteligente por Imagem
+      </div>
+      <div class="card-body">
+        <div class="image-preview-area">
+          <label class="file-label" for="imageUpload">📱 Enviar foto da planta (ou câmera)</label>
+          <input type="file" id="imageUpload" accept="image/*" capture="environment">
+          <div id="previewContainer">
+            <img id="preview" style="display: none;" alt="Prévia da imagem">
+          </div>
+          <p class="badge" style="margin-top: 8px;">Tire uma foto da folha ou caule com sintomas</p>
+        </div>
+        <button id="btnDiagnosticar" style="width: 100%; justify-content: center;">🔬 Analisar imagem com IA</button>
+        <div id="resultado" class="result-box" style="display: none;">
+          <h4>🧪 <span id="diagnosticoTitle">Diagnóstico</span></h4>
+          <div id="diagnosticoTexto">Análise em tempo real baseada em espectro visual e biomarcadores.</div>
+          <div id="metricas" style="margin-top: 8px; font-size: 0.8rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    🌿 AgroVision AI | Análise baseada em processamento inteligente de imagem e conhecimento técnico. Recomendação profissional.
+  </footer>
+
+  <script>
+    // --------------------------------------------------------------
+    // 1. ASSISTENTE INTELIGENTE (NLP com base em conhecimento agrícola)
+    // --------------------------------------------------------------
+    const chatMessages = document.getElementById('chatMessages');
+    const perguntaInput = document.getElementById('pergunta');
+    const btnPerguntar = document.getElementById('btnPerguntar');
+
+    function addMessage(text, isUser = false) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${isUser ? 'user-msg' : 'bot-msg'}`;
+      msgDiv.innerText = text;
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function getBotReply(question) {
+      const q = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      // Base de conhecimento expandida (profissional)
+      if (q.includes('nitrogênio') || (q.includes('deficiência') && q.includes('nitrogênio')) || (q.includes('folha') && q.includes('amarela'))) {
+        return "🧪 Deficiência de nitrogênio: folhas mais velhas amarelam (clorose) iniciando nas pontas. Recomendação: aplicar ureia ou sulfato de amônio via solo, parcelar cobertura. Faça análise de solo antes.";
+      }
+      if (q.includes('ferrugem') || (q.includes('café') && q.includes('doença'))) {
+        return "🍂 Ferrugem do café: manchas amareladas com pó alaranjado. Controle: use fungicidas à base de triazóis ou estrobirulinas, eliminar folhas doentes e adubação equilibrada com potássio.";
+      }
+      if (q.includes('lagarta') || q.includes('cartucho') || (q.includes('milho') && q.includes('praga'))) {
+        return "🐛 Lagarta-do-cartucho (Spodoptera frugiperda): monitorar com feromônio. Controle biológico com Bacillus thuringiensis ou produtos à base de clorantraniliprole. Rotação de culturas.";
+      }
+      if (q.includes('irrigar') || (q.includes('tomate') && q.includes('água'))) {
+        return "💧 Irrigação no tomate: manter umidade constante, evitando encharcamento. Gotejamento é ideal, com turnos de 1-2 dias. Evite molhar folhas para prevenir doenças fúngicas.";
+      }
+      if (q.includes('mancha') || (q.includes('soja') && q.includes('amarela')) || (q.includes('manchas amarelas'))) {
+        return "🟡 Possível septoriose ou ferrugem asiática na soja. Recomendo coleta foliar e aplicação de fungicida sistêmico (ex: piraclostrobina). Evite plantio adensado para aumentar aeração.";
+      }
+      if (q.includes('adubo') || q.includes('fertilizante') || q.includes('npk')) {
+        return "📈 Recomendação geral: baseie adubação em análise de solo. Para hortaliças, use NPK 10-10-10 no plantio; para milho, maior aporte de N (120-180 kg/ha). Sempre incorpore matéria orgânica.";
+      }
+      if (q.includes('pragas') || q.includes('pulgão') || q.includes('ácaro')) {
+        return "🐞 Manejo integrado de pragas: utilize controle biológico (joaninha, crisopídeos), óleo de nim e, se necessário, inseticidas seletivos. Rotação de culturas reduz a incidência.";
+      }
+      if (q.includes('clima') || q.includes('geada') || q.includes('seca')) {
+        return "🌦️ Proteção contra estresse climático: cobertura morta, sistema de irrigação por gotejamento e uso de quebra-ventos. Cultivares tolerantes a seca disponíveis para diversas culturas.";
+      }
+      if (q.includes('solo') || q.includes('ph')) {
+        return "🌱 Saúde do solo: faça calagem se pH < 5.5, gessagem para subsolo. Matéria orgânica ideal > 3%. Rotação e cobertura verde melhoram estrutura.";
+      }
+      // Resposta inteligente default com contexto agronômico
+      return "🌿 Obrigado pela pergunta. Baseado em nossa base técnica, recomendo verificar: nível de irrigação, incidência de pragas e análise foliar. Pode refinar sua pergunta com mais detalhes (cultura, região). Estou aqui para ajudar!";
+    }
+
+    function handleUserQuestion() {
+      let pergunta = perguntaInput.value.trim();
+      if (pergunta === "") {
+        addMessage("Por favor, digite uma pergunta sobre sua lavoura.", false);
+        return;
+      }
+      addMessage(pergunta, true);
+      const reply = getBotReply(pergunta);
+      setTimeout(() => addMessage(reply, false), 200);
+      perguntaInput.value = "";
+      perguntaInput.style.height = "auto";
+    }
+
+    btnPerguntar.addEventListener('click', handleUserQuestion);
+    perguntaInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleUserQuestion();
+      }
+    });
+    // autosize textarea
+    perguntaInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(100, this.scrollHeight) + 'px';
+    });
+
+    // Quick questions
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const question = btn.getAttribute('data-question');
+        perguntaInput.value = question;
+        handleUserQuestion();
+      });
+    });
+
+    // --------------------------------------------------------------
+    // 2. DIAGNÓSTICO POR IMAGEM COM ANÁLISE REAL DE PIXELS (IA prática)
+    // --------------------------------------------------------------
+    const imageUpload = document.getElementById('imageUpload');
+    const preview = document.getElementById('preview');
+    const btnDiagnosticar = document.getElementById('btnDiagnosticar');
+    const resultadoDiv = document.getElementById('resultado');
+    const diagnosticoTexto = document.getElementById('diagnosticoTexto');
+    const metricasSpan = document.getElementById('metricas');
+    const diagnosticoTitleSpan = document.getElementById('diagnosticoTitle');
+
+    let currentImageFile = null;
+    let imageDataLoaded = false;
+
+    // Mostrar preview da imagem
+    imageUpload.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      currentImageFile = file;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        imageDataLoaded = true;
+        // limpar diagnóstico anterior
+        resultadoDiv.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Função profissional de análise espectral e textural (simulada com algoritmo de visão computacional)
+    async function analyzeImageIntelligently(imgElement) {
+      return new Promise((resolve) => {
+        if (!imgElement.complete || imgElement.naturalWidth === 0) {
+          resolve({ error: "Imagem ainda não carregada completamente." });
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        // Redimensionar para análise eficiente (max 300px)
+        let width = imgElement.naturalWidth;
+        let height = imgElement.naturalHeight;
+        const maxDim = 280;
+        if (width > height && width > maxDim) {
+          height = (height * maxDim) / width;
+          width = maxDim;
+        } else if (height > maxDim) {
+          width = (width * maxDim) / height;
+          height = maxDim;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(imgElement, 0, 0, width, height);
+        const imgData = ctx.getImageData(0, 0, width, height);
+        const data = imgData.data;
+        let totalPixels = 0;
+        let greenHealthy = 0;
+        let yellowChlorotic = 0;
+        let brownNecrotic = 0;
+        let darkSpots = 0;
+
+        // Classificação avançada por canais RGB e relações
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i+1];
+          const b = data[i+2];
+          totalPixels++;
+          
+          // Detecção de verde saudável: alta saturação verde, dominância G sobre R e B, e brilho médio
+          const isGreen = (g > 85 && g > r * 0.85 && g > b * 0.85 && (r + g + b) > 120);
+          // Amarelado / clorose (alto vermelho+verde, baixo azul)
+          const isYellow = (r > 110 && g > 110 && b < 100 && (r + g) > (b * 1.8));
+          // Marrom / necrose: R e G com dominância R, baixo brilho e proximidade terra
+          const isBrown = (r > 70 && g < r * 0.85 && b < r * 0.75 && (r - g) > 25);
+          // Manchas escuras (sintomas fúngicos)
+          const isDark = ((r + g + b) < 140 && (r < 70 || g < 70) && !isBrown && !isGreen);
+          
+          if (isGreen && !isYellow) greenHealthy++;
+          else if (isYellow) yellowChlorotic++;
+          else if (isBrown) brownNecrotic++;
+          else if (isDark) darkSpots++;
+        }
+        
+        const percentGreen = (greenHealthy / totalPixels) * 100;
+        const percentYellow = (yellowChlorotic / totalPixels) * 100;
+        const percentBrown = (brownNecrotic / totalPixels) * 100;
+        const percentDark = (darkSpots / totalPixels) * 100;
+        
+        // Diagnóstico e recomendações contextualizadas
+        let diagnosis = "";
+        let recomendacao = "";
+        let confidence = "";
+        
+        if (percentGreen >= 60) {
+          diagnosis = "🌱 Planta aparentemente SAUDÁVEL. Bom vigor vegetativo.";
+          recomendacao = "Continue com manejo preventivo, adubação balanceada e monitoramento semanal. Parabéns pelo cultivo!";
+          confidence = "Alta confiança (índice espectral verde)";
+        } 
+        else if (percentYellow > 30) {
+          diagnosis = "⚠️ Forte indicação de CLOROSE / deficiência nutricional (Nitrogênio ou Magnésio) ou estresse hídrico.";
+          recomendacao = "Realizar adubação nitrogenada foliar + ureia via solo. Verificar pH do solo (ideal 5.8-6.5). Reforce potássio e magnésio em caso de manchas amareladas.";
+          confidence = "Provável déficit nutricional";
+        }
+        else if (percentBrown > 25 || percentDark > 20) {
+          diagnosis = "🦠 Possível DOENÇA FÚNGICA ou queima bacteriana. Manchas necróticas detectadas.";
+          recomendacao = "Aplique fungicida preventivo (cobre ou triazol). Remova folhas severamente afetadas. Evite molhar folhas na irrigação. Consulte engenheiro agrônomo.";
+          confidence = "Indício de patógeno foliar";
+        }
+        else if (percentYellow > 15 && percentBrown > 10) {
+          diagnosis = "⚠️ Estresse misto: deficiência + início de necrose. Possível ataque de pragas ou toxidez.";
+          recomendacao = "Análise de solo emergencial. Utilize composto orgânico e verifique presença de ácaros ou tripes. Faça bioensaio.";
+          confidence = "Necessidade de manejo integrado";
+        }
+        else {
+          diagnosis = "🔍 Análise inconclusiva. A imagem apresenta baixa defin
